@@ -1,0 +1,34 @@
+name: Build MIDIVDJ (Windows VST3 + Standalone)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure (Visual Studio 2022, x64)
+        run: cmake -B build -G "Visual Studio 17 2022" -A x64
+
+      - name: Build (Release)
+        run: cmake --build build --config Release --parallel
+
+      - name: Upload VST3
+        uses: actions/upload-artifact@v4
+        with:
+          name: MIDIVDJ-VST3-windows
+          path: build/MIDIVDJ_artefacts/Release/VST3/MIDIVDJ.vst3
+          if-no-files-found: error
+
+      - name: Upload Standalone
+        uses: actions/upload-artifact@v4
+        with:
+          name: MIDIVDJ-Standalone-windows
+          path: build/MIDIVDJ_artefacts/Release/Standalone/MIDIVDJ.exe
+          if-no-files-found: error
