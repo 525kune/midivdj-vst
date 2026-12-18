@@ -376,6 +376,11 @@ void MidiVdjEditor::paint (juce::Graphics& g)
 
 void MidiVdjEditor::resized()
 {
+    // setSize() in the constructor triggers resized() before the pad
+    // components exist; touching them here was the startup crash.
+    if (output == nullptr || padComponents.size() < MidiVdjProcessor::numPads)
+        return;
+
     auto area = getLocalBounds().reduced (12);
 
     auto header = area.removeFromTop (42);
