@@ -357,6 +357,7 @@ MidiVdjEditor::MidiVdjEditor (MidiVdjProcessor& p)
     refreshPads();
     refreshSelectedControls();
     startTimerHz (30);
+    resized(); // setSize() in the ctor ran before children existed
     juce::Logger::writeToLog ("editor ctor end");
 }
 
