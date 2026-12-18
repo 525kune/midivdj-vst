@@ -245,6 +245,7 @@ void PadComponent::filesDropped (const juce::StringArray& files, int, int)
 MidiVdjEditor::MidiVdjEditor (MidiVdjProcessor& p)
     : AudioProcessorEditor (&p), processor (p)
 {
+    juce::Logger::writeToLog ("editor ctor start");
     setSize (920, 640);
     setResizable (true, true);
     setResizeLimits (720, 520, 1800, 1200);
@@ -356,6 +357,7 @@ MidiVdjEditor::MidiVdjEditor (MidiVdjProcessor& p)
     refreshPads();
     refreshSelectedControls();
     startTimerHz (30);
+    juce::Logger::writeToLog ("editor ctor end");
 }
 
 MidiVdjEditor::~MidiVdjEditor()
@@ -367,6 +369,8 @@ MidiVdjEditor::~MidiVdjEditor()
 
 void MidiVdjEditor::paint (juce::Graphics& g)
 {
+    static bool logged = false;
+    if (! logged) { logged = true; juce::Logger::writeToLog ("editor first paint"); }
     g.fillAll (navy);
 }
 

@@ -14,8 +14,10 @@ MidiVdjProcessor::MidiVdjProcessor()
     juce::Logger::writeToLog ("MidiVdjProcessor constructed");
 }
 
-void MidiVdjProcessor::prepareToPlay (double, int)
+void MidiVdjProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
+    juce::Logger::writeToLog ("prepareToPlay sr=" + juce::String (sampleRate)
+                              + " block=" + juce::String (samplesPerBlock));
 }
 
 bool MidiVdjProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
@@ -73,7 +75,10 @@ bool MidiVdjProcessor::popNoteEvent (NoteEvent& event)
 //==============================================================================
 juce::AudioProcessorEditor* MidiVdjProcessor::createEditor()
 {
-    return new MidiVdjEditor (*this);
+    juce::Logger::writeToLog ("createEditor called");
+    auto* editor = new MidiVdjEditor (*this);
+    juce::Logger::writeToLog ("editor constructed");
+    return editor;
 }
 
 //==============================================================================
