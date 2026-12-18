@@ -87,6 +87,7 @@ void MidiVdjProcessor::getStateInformation (juce::MemoryBlock& destData)
     juce::ValueTree state ("MIDIVDJ");
     state.setProperty ("version", 1, nullptr);
     state.setProperty ("baseNote", baseNote, nullptr);
+    state.setProperty ("velocityBrightness", velocityBrightness, nullptr);
 
     for (int i = 0; i < numPads; ++i)
     {
@@ -110,6 +111,7 @@ void MidiVdjProcessor::setStateInformation (const void* data, int sizeInBytes)
         if (! state.hasType ("MIDIVDJ"))
             return;
 
+        velocityBrightness = (bool) state.getProperty ("velocityBrightness", true);
         baseNote = juce::jlimit (0, 127 - numPads + 1,
                                  (int) state.getProperty ("baseNote", defaultBaseNote));
 

@@ -338,6 +338,16 @@ MidiVdjEditor::MidiVdjEditor (MidiVdjProcessor& p)
     };
     addAndMakeVisible (modeCombo);
 
+    velocityButton.setColour (juce::ToggleButton::textColourId, offWhite);
+    velocityButton.setColour (juce::ToggleButton::tickColourId, yellow);
+    velocityButton.setToggleState (processor.velocityBrightness,
+                                   juce::dontSendNotification);
+    velocityButton.onClick = [this]
+    {
+        processor.velocityBrightness = velocityButton.getToggleState();
+    };
+    addAndMakeVisible (velocityButton);
+
     selectedLabel.setColour (juce::Label::textColourId, offWhite);
     selectedLabel.setFont (juce::FontOptions (15.0f, juce::Font::bold));
     addAndMakeVisible (selectedLabel);
@@ -412,6 +422,8 @@ void MidiVdjEditor::resized()
     multiAssignButton.setBounds (side.removeFromTop (38));
     side.removeFromTop (6);
     clearButton.setBounds (side.removeFromTop (38));
+    side.removeFromTop (6);
+    velocityButton.setBounds (side.removeFromTop (30));
     side.removeFromTop (12);
     statusLabel.setBounds (side.removeFromTop (44));
     helpLabel.setBounds (side);
@@ -453,6 +465,8 @@ void MidiVdjEditor::timerCallback()
 
 void MidiVdjEditor::changeListenerCallback (juce::ChangeBroadcaster*)
 {
+    velocityButton.setToggleState (processor.velocityBrightness,
+                                   juce::dontSendNotification);
     refreshPads();
     refreshSelectedControls();
 }
@@ -528,7 +542,8 @@ void MidiVdjEditor::triggerPad (int index, float velocity)
 
     // Velocity -> opacity (guaranteed for images; native video peers may
     // ignore component alpha).
-    const float alpha = juce::jlimit (0.1f, 1.0f, velocity);
+    const float alpha = processor.velocityBrightness
+                            ? juce::jlimit (0.1f, 1.0f, velocity) : 1.0f;
 
     if (isImageFile (file))
     {

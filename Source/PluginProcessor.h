@@ -76,6 +76,7 @@ public:
     // save/load); the audio thread never touches this.
     std::array<PadData, numPads> pads;
     int baseNote = defaultBaseNote;
+    bool velocityBrightness = true; // velocity -> image/video alpha
 
     //==========================================================================
     // Lock-free FIFO: audio thread (producer) -> editor (consumer).

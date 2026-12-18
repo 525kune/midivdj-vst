@@ -160,6 +160,7 @@ private:
     juce::TextButton assignButton { juce::String::fromUTF8 ("ファイルを選ぶ") };
     juce::TextButton multiAssignButton { juce::String::fromUTF8 ("複数一括アサイン") };
     juce::TextButton clearButton { juce::String::fromUTF8 ("クリア") };
+    juce::ToggleButton velocityButton { juce::String::fromUTF8 ("ベロシティで明るさ") };
     juce::ComboBox modeCombo;
     std::unique_ptr<juce::FileChooser> fileChooser;
 
