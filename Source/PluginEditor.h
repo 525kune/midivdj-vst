@@ -49,7 +49,7 @@ private:
     bool videoStoppedFlag = false;
 
    #if MIDIVDJ_HAS_VIDEO
-    juce::VideoComponent video { false };
+    std::unique_ptr<juce::VideoComponent> video; // created lazily on first video
    #endif
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (OutputComponent)

@@ -2,6 +2,13 @@ cmake_minimum_required(VERSION 3.22)
 
 project(MIDIVDJ VERSION 0.1.0)
 
+# Static MSVC runtime: the plugin/standalone must start on PCs without the
+# VC++ redistributable installed (silent crash on insert otherwise).
+if (POLICY CMP0091)
+    cmake_policy(SET CMP0091 NEW)
+endif()
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 

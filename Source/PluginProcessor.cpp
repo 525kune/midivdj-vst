@@ -6,6 +6,12 @@ MidiVdjProcessor::MidiVdjProcessor()
     : AudioProcessor (BusesProperties()
                           .withOutput ("Output", juce::AudioChannelSet::stereo(), true))
 {
+    // Crash-diagnosis log: ~/Documents/MIDIVDJ/MIDIVDJ-log.txt
+    if (juce::Logger::getCurrentLogger() == nullptr)
+        juce::Logger::setCurrentLogger (
+            juce::FileLogger::createDefaultAppLogger ("MIDIVDJ", "MIDIVDJ-log.txt",
+                                                      "MIDIVDJ started"));
+    juce::Logger::writeToLog ("MidiVdjProcessor constructed");
 }
 
 void MidiVdjProcessor::prepareToPlay (double, int)

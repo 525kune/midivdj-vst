@@ -19,11 +19,8 @@ namespace
 OutputComponent::OutputComponent()
 {
     setWantsKeyboardFocus (true);
-   #if MIDIVDJ_HAS_VIDEO
-    addChildComponent (video);
-    video.setAudioVolume (0.0f); // visuals only; never fight the DAW audio
-    video.onPlaybackStopped = [this] { videoStoppedFlag = true; };
-   #endif
+   // VideoComponent is created lazily in showVideo(): constructing the
+   // native video view during editor creation crashed some hosts.
 }
 
 void OutputComponent::showImage (const juce::Image& image, float alpha)
@@ -41,7 +38,16 @@ bool OutputComponent::showVideo (const juce::File& file, PlayMode mode, float al
     videoMode = mode;
     videoStoppedFlag = false;
 
-    const auto result = video.load (file);
+    if (video == nullptr)
+    {
+        video = std::make_unique<juce::VideoComponent> (false);
+        addChildComponent (*video);
+        video->setAudioVolume (0.0f); // visuals only; never fight the DAW audio
+        video->onPlaybackStopped = [this] { videoStoppedFlag = true; };
+        video->setBounds (getLocalBounds());
+    }
+
+    const auto result = video->load (file);
 
     if (result.failed())
     {
@@ -51,10 +57,10 @@ bool OutputComponent::showVideo (const juce::File& file, PlayMode mode, float al
     }
 
     showingVideo = true;
-    video.setVisible (true);
-    video.setAlpha (juce::jlimit (0.05f, 1.0f, alpha)); // native peers may ignore this
-    video.setPlayPosition (0.0);
-    video.play();
+    video->setVisible (true);
+    video->setAlpha (juce::jlimit (0.05f, 1.0f, alpha)); // native peers may ignore this
+    video->setPlayPosition (0.0);
+    video->play();
     resized();
     repaint();
     return true;
@@ -81,12 +87,12 @@ void OutputComponent::hideVisual()
     videoStoppedFlag = false;
 
    #if MIDIVDJ_HAS_VIDEO
-    if (video.isVideoOpen())
+    if (video != nullptr && video->isVideoOpen())
     {
-        video.stop();
-        video.closeVideo();
+        video->stop();
+        video->closeVideo();
     }
-    video.setVisible (false);
+    if (video != nullptr) video->setVisible (false);
    #endif
 
     repaint();
@@ -98,9 +104,10 @@ bool OutputComponent::pollVideoEnded()
     if (! showingVideo)
         return false;
 
-    const double duration = video.getVideoDuration();
+    if (video == nullptr) return false;
+    const double duration = video->getVideoDuration();
     const bool ended = videoStoppedFlag
-        || (duration > 0.0 && video.getPlayPosition() >= duration - 0.05);
+        || (duration > 0.0 && video->getPlayPosition() >= duration - 0.05);
 
     if (! ended)
         return false;
@@ -108,8 +115,8 @@ bool OutputComponent::pollVideoEnded()
     if (videoMode == PlayMode::loop)
     {
         videoStoppedFlag = false;
-        video.setPlayPosition (0.0);
-        video.play();
+        video->setPlayPosition (0.0);
+        video->play();
         return false;
     }
 
@@ -147,7 +154,7 @@ void OutputComponent::paint (juce::Graphics& g)
 void OutputComponent::resized()
 {
    #if MIDIVDJ_HAS_VIDEO
-    video.setBounds (getLocalBounds());
+    if (video != nullptr) video->setBounds (getLocalBounds());
    #endif
 }
 
